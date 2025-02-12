@@ -22,6 +22,7 @@ public class MainApplication {
             consoleMenu.printMenu();
             int choice = consoleMenu.getChoice();
 
+            System.out.println();
             switch (choice) {
                 case 1:
                     animalFactory.addAnimal(zoo);
@@ -39,10 +40,12 @@ public class MainApplication {
                 case 5:
                     System.out.println(ConsoleMenu.PURPLE + "Все животные:" + ConsoleMenu.RESET);
                     zoo.getAllAnimals().forEach(a -> System.out.println(ConsoleMenu.GREEN + a.getClass().getSimpleName() + ConsoleMenu.RESET));
+                    System.out.println(ConsoleMenu.GREEN + "Всего: " + zoo.getAllAnimals().toArray().length + ConsoleMenu.RESET);
                     break;
                 case 6:
                     System.out.println(ConsoleMenu.PURPLE + "Все вещи:" + ConsoleMenu.RESET);
                     zoo.getAllThings().forEach(t -> System.out.println(ConsoleMenu.GREEN + t.getClass().getSimpleName() + " с инвентарным номером " + t.getNumber() + ConsoleMenu.RESET));
+                    System.out.println(ConsoleMenu.GREEN + "Всего: " + zoo.getAllThings().toArray().length + ConsoleMenu.RESET);
                     break;
                 case 7:
                     running = false;
@@ -51,6 +54,8 @@ public class MainApplication {
                 default:
                     System.out.println(ConsoleMenu.RED + "Неверный выбор." + ConsoleMenu.RESET);
             }
+
+            System.out.println("\n-----------------------------------\n");
         }
     }
 }

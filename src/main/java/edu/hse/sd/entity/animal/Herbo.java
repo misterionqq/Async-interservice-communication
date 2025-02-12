@@ -5,6 +5,9 @@ public abstract class Herbo extends Animal {
 
     public Herbo(int food, int health, int kindness) {
         super(food, health);
+        if (kindness > 10) {
+            kindness = 10;
+        }
         this.kindness = kindness;
     }
 
@@ -13,6 +16,9 @@ public abstract class Herbo extends Animal {
     }
 
     public void setKindness(int kindness) {
+        if (kindness > 10) {
+            kindness = 10;
+        }
         this.kindness = kindness;
     }
 }
