@@ -13,10 +13,10 @@ public class MainApplication {
     public static void main(String[] args) {
         DIContainer container = new DIContainer();
         Zoo zoo = container.getZoo();
+        AnimalFactory animalFactory = container.getAnimalFactory();
+        ThingFactory inventoryManager = container.getThingFactory();
 
         ConsoleMenu consoleMenu = new ConsoleMenu();
-        AnimalFactory animalFactory = new AnimalFactory();
-        ThingFactory inventoryManager = new ThingFactory(zoo);
         Scanner scanner = new Scanner(System.in);
 
         boolean running = true;
