@@ -71,7 +71,7 @@
 Если Windows:
 
 ```bash
-    mvn exec:java '-Dexec.mainClass=edu.hse.sd.MainApplication'
+    mvn exec:java "-Dexec.mainClass=edu.hse.sd.MainApplication"
 ```
 
 
