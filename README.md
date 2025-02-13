@@ -8,6 +8,7 @@
 * [factory](src/main/java/edu/hse/sd/factory) - пакет, содержащий классы фабрик для создания объектов.
 * [service](src/main/java/edu/hse/sd/service) - пакет, содержащий классы для бизнес-логики приложения. 
 * [ui](src/main/java/edu/hse/sd/ui) - пакет, содержащий классы для пользовательского интерфейса.
+* [test](src/test) - unit-тесты приложения.
 
 ## Принципы SOLID, примененные в проекте
 
