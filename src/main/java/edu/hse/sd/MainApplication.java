@@ -6,6 +6,8 @@ import edu.hse.sd.ui.ConsoleMenu;
 import edu.hse.sd.factory.AnimalFactory;
 import edu.hse.sd.factory.ThingFactory;
 
+import java.util.Scanner;
+
 public class MainApplication {
 
     public static void main(String[] args) {
@@ -15,6 +17,7 @@ public class MainApplication {
         ConsoleMenu consoleMenu = new ConsoleMenu();
         AnimalFactory animalFactory = new AnimalFactory();
         ThingFactory inventoryManager = new ThingFactory(zoo);
+        Scanner scanner = new Scanner(System.in);
 
         boolean running = true;
 
@@ -25,10 +28,10 @@ public class MainApplication {
             System.out.println();
             switch (choice) {
                 case 1:
-                    animalFactory.addAnimal(zoo);
+                    animalFactory.addAnimal(zoo, scanner);
                     break;
                 case 2:
-                    inventoryManager.addThing();
+                    inventoryManager.addThing(scanner);
                     break;
                 case 3:
                     System.out.println(ConsoleMenu.PURPLE + "Общее потребление пищи: " + zoo.getTotalFoodConsumption() + ConsoleMenu.RESET);

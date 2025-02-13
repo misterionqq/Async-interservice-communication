@@ -26,8 +26,12 @@ public class ConsoleMenu {
     }
 
     public int getChoice() {
-        int choice = scanner.nextInt();
-        scanner.nextLine();
-        return choice;
+        String line = scanner.nextLine();
+        try {
+            return Integer.parseInt(line);
+        } catch (NumberFormatException e) {
+            System.out.println(RED + "Неверный ввод. Пожалуйста, введите число." + RESET);
+            return getChoice();
+        }
     }
 }

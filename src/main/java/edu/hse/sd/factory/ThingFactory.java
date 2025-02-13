@@ -9,7 +9,7 @@ import edu.hse.sd.ui.ConsoleMenu;
 import java.util.Scanner;
 
 public class ThingFactory {
-    private static final Scanner scanner = new Scanner(System.in);
+    private final Scanner scanner = new Scanner(System.in);
     private final Zoo zoo;
     private int nextInventoryNumber = 1;
 
@@ -17,7 +17,7 @@ public class ThingFactory {
         this.zoo = zoo;
     }
 
-    public void addThing() {
+    public void addThing(Scanner scanner) {
         System.out.println(ConsoleMenu.CYAN + "Введите тип вещи (table, computer):" + ConsoleMenu.RESET);
         String thingType = scanner.nextLine();
 
