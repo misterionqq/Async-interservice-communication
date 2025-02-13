@@ -25,7 +25,7 @@ class ThingFactoryTest {
     void setUp() {
         zoo = mock(Zoo.class);
         thingFactory = new ThingFactory(zoo);
-        sysInBackup = System.in; // Backup System.in to restore it later
+        sysInBackup = System.in;
     }
 
     void restoreStreams() {
@@ -34,12 +34,12 @@ class ThingFactoryTest {
 
     @Test
     void testAddTable() {
-        String input = "table\n"; // Simulate user input "table" followed by newline
+        String input = "table\n";
         InputStream in = new ByteArrayInputStream(input.getBytes());
         System.setIn(in);
-        scanner = new Scanner(in); // Create Scanner with the input stream
+        scanner = new Scanner(in);
 
-        thingFactory.addThing(scanner); // Pass the scanner
+        thingFactory.addThing(scanner);
 
         verify(zoo).addThing(Mockito.any(Table.class));
         restoreStreams();

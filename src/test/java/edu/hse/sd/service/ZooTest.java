@@ -20,31 +20,31 @@ class ZooTest {
 
     @BeforeEach
     void setUp() {
-        veterinaryClinic = mock(VeterinaryClinic.class); // Mock the VeterinaryClinic
+        veterinaryClinic = mock(VeterinaryClinic.class);
         zoo = new Zoo(veterinaryClinic);
     }
 
     @Test
     void testAddAnimalAddsHealthyAnimal() {
         Animal healthyTiger = new Tiger(5, 8);
-        when(veterinaryClinic.isHealthy(healthyTiger)).thenReturn(true); // Mock the clinic to return true
+        when(veterinaryClinic.isHealthy(healthyTiger)).thenReturn(true);
 
         zoo.addAnimal(healthyTiger);
         assertEquals(1, zoo.getAllAnimals().size());
         assertTrue(zoo.getAllAnimals().contains(healthyTiger));
 
-        verify(veterinaryClinic, times(1)).isHealthy(healthyTiger); // Verify the clinic was called
+        verify(veterinaryClinic, times(1)).isHealthy(healthyTiger);
     }
 
     @Test
     void testAddAnimalDoesNotAddUnhealthyAnimal() {
         Animal unhealthyTiger = new Tiger(5, 4);
-        when(veterinaryClinic.isHealthy(unhealthyTiger)).thenReturn(false); // Mock the clinic to return false
+        when(veterinaryClinic.isHealthy(unhealthyTiger)).thenReturn(false);
 
         zoo.addAnimal(unhealthyTiger);
         assertEquals(0, zoo.getAllAnimals().size());
 
-        verify(veterinaryClinic, times(1)).isHealthy(unhealthyTiger); // Verify the clinic was called
+        verify(veterinaryClinic, times(1)).isHealthy(unhealthyTiger);
     }
 
     @Test
