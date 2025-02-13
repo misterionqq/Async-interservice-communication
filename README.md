@@ -52,8 +52,6 @@
 0.  **Если используется IDE (предпочтительно):**
 
     Если вы используете IDE, вы можете запустить `MainApplication.java` напрямую (так проще).
--
-    Почему-то сборка непосредственно через консоль на Windows работает некорректно (хотя в intellij IDEA все запускается исправно), но на Linux и MacOS все хорошо.
 
 
 1.  **Соберите приложение (используя Maven):**
@@ -64,10 +62,17 @@
 
 2.  **Запустите приложение:**
 
-    ```bash
-    mvn exec:java -Dexec.mainClass="edu.hse.sd.MainApplication"
-    ```
+Если вы используете MacOS/Linux:
 
+```bash
+    mvn exec:java -Dexec.mainClass="edu.hse.sd.MainApplication"
+```
+
+Если Windows:
+
+```bash
+    mvn exec:java '-Dexec.mainClass=edu.hse.sd.MainApplication'
+```
 
 
 Пример работы:
