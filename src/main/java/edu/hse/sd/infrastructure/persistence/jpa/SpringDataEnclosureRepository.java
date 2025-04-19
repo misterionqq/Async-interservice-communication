@@ -17,5 +17,6 @@ public interface SpringDataEnclosureRepository extends JpaRepository<Enclosure, 
     @Query("SELECT e FROM Enclosure e WHERE e.currentOccupancy < e.maxCapacity")
     List<Enclosure> findWithAvailableCapacity();
 
+    @Query("SELECT COUNT(e) FROM Enclosure e WHERE e.currentOccupancy < e.maxCapacity")
     long countByCurrentOccupancyLessThanMaxCapacity();
 }

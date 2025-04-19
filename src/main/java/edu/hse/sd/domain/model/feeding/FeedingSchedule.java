@@ -14,11 +14,11 @@ import java.util.Objects;
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @ToString
 public class FeedingSchedule {
-
+    @AttributeOverride(name = "id", column = @Column(name = "id", nullable = false))
     @EmbeddedId
     private FeedingScheduleId id;
 
-    @AttributeOverride(name = "value", column = @Column(name = "animal_id", nullable = false))
+    @AttributeOverride(name = "id", column = @Column(name = "animal_id", nullable = false))
     @Embedded
     private AnimalId animalId;
 

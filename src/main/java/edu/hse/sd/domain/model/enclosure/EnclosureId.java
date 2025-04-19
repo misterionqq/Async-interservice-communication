@@ -5,34 +5,31 @@ import lombok.*;
 import java.io.Serializable;
 import java.util.UUID;
 
-
 @Embeddable
 @Getter
 @EqualsAndHashCode
 @ToString
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class EnclosureId implements Serializable {
-
     private static final long serialVersionUID = 1L;
+    private UUID id;
 
-    private UUID value;
-
-    public EnclosureId(UUID value) {
-        if (value == null) {
+    public EnclosureId(UUID id) {
+        if (id == null) {
             throw new IllegalArgumentException("EnclosureId value cannot be null");
         }
-        this.value = value;
+        this.id = id;
     }
 
     public static EnclosureId generate() {
         return new EnclosureId(UUID.randomUUID());
     }
 
-    public static EnclosureId fromString(String id) {
+    public static EnclosureId fromString(String idStr) {
         try {
-            return new EnclosureId(UUID.fromString(id));
+            return new EnclosureId(UUID.fromString(idStr));
         } catch (IllegalArgumentException e) {
-            throw new IllegalArgumentException("Invalid UUID format for EnclosureId: " + id, e);
+            throw new IllegalArgumentException("Invalid UUID format for EnclosureId: " + idStr, e);
         }
     }
 }

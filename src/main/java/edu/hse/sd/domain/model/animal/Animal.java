@@ -14,6 +14,7 @@ import java.util.Objects;
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @ToString(exclude = {"currentEnclosureId"})
 public class Animal {
+    @AttributeOverride(name = "id", column = @Column(name = "id", nullable = false))
     @EmbeddedId
     private AnimalId id;
 
@@ -36,7 +37,7 @@ public class Animal {
     @Column(nullable = false)
     private AnimalStatus status;
 
-    @AttributeOverride(name = "value", column = @Column(name = "enclosure_id"))
+    @AttributeOverride(name = "id", column = @Column(name = "enclosure_id"))
     @Embedded
     private EnclosureId currentEnclosureId;
 

@@ -13,7 +13,7 @@ import java.util.Objects;
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @ToString
 public class Enclosure {
-
+    @AttributeOverride(name = "id", column = @Column(name = "id", nullable = false))
     @EmbeddedId
     private EnclosureId id;
 
