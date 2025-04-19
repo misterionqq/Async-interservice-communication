@@ -1,0 +1,58 @@
+app:
+  name: Zoo Management API
+  description: API for managing Zoo resources (Animals, Enclosures, Feeding) using DDD and Clean Architecture principles.
+  api:
+    version: 1.0.0
+  contact:
+    email: askhrulev@edu.hse.ru
+
+server:
+  port: 8080
+
+spring:
+  application:
+    name: share-server
+  kafka:
+    bootstrap-servers: localhost:29092
+  datasource:
+    url: jdbc:h2:mem:test_db
+    username: sa
+    password: pwd12345
+    driver-class-name: org.h2.Driver
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+      settings:
+        trace: false
+        web-allow-others: false
+  jpa:
+    show-sql: true
+    hibernate:
+      ddl-auto: create-drop
+      naming:
+        implicit-strategy: org.hibernate.boot.model.naming.ImplicitNamingStrategyJpaCompliantImpl
+    properties:
+      hibernate:
+        format_sql: true
+        jdbc:
+          lob:
+            non_contextual_creation: true
+
+kafka:
+  purchase:
+    topic: purchase-event-topic
+    consumer:
+      groupId: purchase-consumer-group
+  consumer:
+    enabled: false
+  producer:
+    enabled: false
+
+# SpringDoc Swagger 3.0 (OpenAPI Specifications) properties
+springdoc:
+  api-docs:
+    enabled: true
+    path: /seminar-api-docs
+  swagger-ui:
+    path: /swagger-ui-custom.html
