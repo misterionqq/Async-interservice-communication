@@ -1,44 +1,32 @@
-# Мини-дз №1
+# Мини-дз №2
 
-## Структура проекта
+## Реализованный функционал
 
-* [MainApplication.java](src/main/java/edu/hse/sd/MainApplication.java) - основной файл, который запускает приложение.
-* [container](src/main/java/edu/hse/sd/container) - пакет, содержащий классы для внедрения зависимостей.
-* [entity](src/main/java/edu/hse/sd/entity) - пакет, содержащий классы сущностей.
-* [factory](src/main/java/edu/hse/sd/factory) - пакет, содержащий классы фабрик для создания объектов.
-* [service](src/main/java/edu/hse/sd/service) - пакет, содержащий классы для бизнес-логики приложения. 
-* [ui](src/main/java/edu/hse/sd/ui) - пакет, содержащий классы для пользовательского интерфейса.
-* [test](src/test) - unit-тесты приложения.
+*   **Добавление/удаление животного:** [`AnimalController.java`](src/main/java/edu/hse/sd/presentation/controller/AnimalController.java), [`AnimalApplicationService.java`](src/main/java/edu/hse/sd/application/service/AnimalApplicationService.java), [`Animal.java`](src/main/java/edu/hse/sd/domain/model/animal/Animal.java).
+*   **Добавление/удаление вольера:** [`EnclosureController.java`](src/main/java/edu/hse/sd/presentation/controller/EnclosureController.java), [`EnclosureApplicationService.java`](src/main/java/edu/hse/sd/application/service/EnclosureApplicationService.java), [`Enclosure.java`](src/main/java/edu/hse/sd/domain/model/enclosure/Enclosure.java).
+*   **Перемещение животного:** [`AnimalController.java`](src/main/java/edu/hse/sd/presentation/controller/AnimalController.java), [`AnimalApplicationService.java`](src/main/java/edu/hse/sd/application/service/AnimalApplicationService.java), [`AnimalTransferService.java`](src/main/java/edu/hse/sd/domain/service/AnimalTransferService.java).
+*   **Работа с расписанием кормлений (CRUD):** [`FeedingController.java`](src/main/java/edu/hse/sd/presentation/controller/FeedingController.java), [`FeedingApplicationService.java`](src/main/java/edu/hse/sd/application/service/FeedingApplicationService.java), [`FeedingSchedule.java`](src/main/java/edu/hse/sd/domain/model/feeding/FeedingSchedule.java).
+*   **Просмотр статистики:** [`StatisticsController.java`](src/main/java/edu/hse/sd/presentation/controller/StatisticsController.java), [`StatisticsApplicationService.java`](src/main/java/edu/hse/sd/application/service/StatisticsApplicationService.java), [`ZooStatisticsService.java`](src/main/java/edu/hse/sd/domain/service/ZooStatisticsService.java).
+*   **Дополнительные операции:** Лечение (`heal`), уборка (`clean`), отметка выполнения кормления (`markAsDone`) реализованы в соответствующих контроллерах, сервисах и доменных моделях.
+*   **Обработка доменных событий:** Реализованы события [`AnimalMovedEvent.java`](src/main/java/edu/hse/sd/domain/event/AnimalMovedEvent.java), [`FeedingTimeEvent.java`](src/main/java/edu/hse/sd/domain/event/FeedingTimeEvent.java) и базовый слушатель [`ZooEventListener.java`](src/main/java/edu/hse/sd/application/listener/ZooEventListener.java).
 
-## Принципы SOLID, примененные в проекте
+## Примененные концепции Domain-Driven Design (DDD)
 
-*   **Принцип Единственной Ответственности (SRP):**
-    *   [AnimalFactory.java](src/main/java/edu/hse/sd/factory/AnimalFactory.java): Отвечает *только* за создание объектов `Animal`.
-    *   [ThingFactory.java](src/main/java/edu/hse/sd/factory/ThingFactory.java): Отвечает *только* за создание объектов `Thing`.
-    *   [VeterinaryClinic.java](src/main/java/edu/hse/sd/service/VeterinaryClinic.java): Отвечает *только* за логику ветеринарной клиники.
-    *   [Zoo.java](src/main/java/edu/hse/sd/service/Zoo.java): Управляет списком животных и предметов.
-    *   [ConsoleMenu.java](src/main/java/edu/hse/sd/ui/ConsoleMenu.java): Отвечает только за отображение меню и получение ввода пользователя.
+*   **Богатая Доменная Модель:** Бизнес-логика и инварианты инкапсулированы внутри сущностей ([`Animal.java`](src/main/java/edu/hse/sd/domain/model/animal/Animal.java), [`Enclosure.java`](src/main/java/edu/hse/sd/domain/model/enclosure/Enclosure.java), [`FeedingSchedule.java`](src/main/java/edu/hse/sd/domain/model/feeding/FeedingSchedule.java)).
+*   **Value Objects (VOs):** Идентификаторы ([`AnimalId.java`](src/main/java/edu/hse/sd/domain/model/animal/AnimalId.java), [`EnclosureId.java`](src/main/java/edu/hse/sd/domain/model/enclosure/EnclosureId.java), ...) и перечисления ([`Gender.java`](src/main/java/edu/hse/sd/domain/model/animal/Gender.java), [`EnclosureType.java`](src/main/java/edu/hse/sd/domain/model/enclosure/EnclosureType.java), ...) используются для представления неизменяемых концепций и ограничений.
+*   **Агрегаты:** `Animal`, `Enclosure`, `FeedingSchedule` выступают корнями агрегатов, ссылаясь друг на друга через ID (VOs) для поддержания границ.
+*   **Репозитории:** Интерфейсы репозиториев определены в `domain.repository` (например, [`AnimalRepository.java`](src/main/java/edu/hse/sd/domain/repository/AnimalRepository.java)), абстрагируя хранение данных.
+*   **Доменные Сервисы:** Логика, координирующая несколько агрегатов, вынесена в сервисы `domain.service` (например, [`AnimalTransferService.java`](src/main/java/edu/hse/sd/domain/service/AnimalTransferService.java), [`ZooStatisticsService.java`](src/main/java/edu/hse/sd/domain/service/ZooStatisticsService.java)).
+*   **Доменные События:** Используются для сигнализации о значимых событиях в домене ([`AnimalMovedEvent.java`](src/main/java/edu/hse/sd/domain/event/AnimalMovedEvent.java), [`FeedingTimeEvent.java`](src/main/java/edu/hse/sd/domain/event/FeedingTimeEvent.java)).
+*   **Единый Язык:** Именование классов, методов и полей соответствует терминам предметной области.
 
+## Примененные принципы Clean Architecture
 
-*   **Принцип Открытости/Закрытости (OCP):**
-    *   Класс [Animal](src/main/java/edu/hse/sd/entity/animal/Animal.java) открыт для расширения (вы можете создавать новые типы животных, наследуя его), но закрыт для модификации (вам не нужно изменять сам класс `Animal`, чтобы добавить новый тип животного).
-    *   Приложение можно расширить новыми пунктами меню, не изменяя существующие.
-    *   Метод [Zoo.addAnimal()](src/main/java/edu/hse/sd/service/Zoo.java) может быть расширен для обработки различных типов животных по-разному, без изменения его основной логики.
-
-
-*   **Принцип Подстановки Барбары Лисков (LSP):**
-    *   Подклассы [Animal](src/main/java/edu/hse/sd/entity/animal/Animal.java) (например, [Tiger](src/main/java/edu/hse/sd/entity/animal/Tiger.java), [Monkey](src/main/java/edu/hse/sd/entity/animal/Monkey.java)) можно использовать везде, где ожидается класс `Animal`, без нарушения работы приложения. Все они наследуют базовые методы и свойства `Animal`.
-    *   Класс [Herbo](src/main/java/edu/hse/sd/entity/animal/Herbo.java) расширяет [Animal](src/main/java/edu/hse/sd/entity/animal/Animal.java) и соответствует LSP. Любая функция, принимающая `Animal`, также должна иметь возможность принимать `Herbo` без каких-либо неожиданных последствий.
-    *   Интерфейс [IInventory](src/main/java/edu/hse/sd/entity/IInventory.java) гарантирует, что любой объект, реализующий его, может использоваться взаимозаменяемо, когда требуется функциональность инвентаря.
-
-
-*   **Принцип Разделения Интерфейсов (ISP):**
-    *   [IAlive](src/main/java/edu/hse/sd/entity/IAlive.java) и [IInventory](src/main/java/edu/hse/sd/entity/IInventory.java) - это узкие, специфические интерфейсы. Животному нужно только реализовать `IAlive` (который требует `getFood()`), а предмету - только `IInventory` (который требует `getNumber()`). Классы не обязаны реализовывать методы, которые им не нужны.
-
-
-*   **Принцип Инверсии Зависимостей (DIP):**
-    *   Класс [Zoo](src/main/java/edu/hse/sd/service/Zoo.java) зависит от *абстракции* [VeterinaryClinic](src/main/java/edu/hse/sd/service/VeterinaryClinic.java), а не от конкретной реализации.
-    *   [DIContainer](src/main/java/edu/hse/sd/container/DIContainer.java) реализует DIP, потому что `Zoo` не создает экземпляр конкретного класса `VeterinaryClinic` самостоятельно.
+*   **Слоистая архитектура:** Проект разделен на пакеты `domain`, `application`, `infrastructure`, `presentation`.
+*   **Зависимости внутрь:** Зависимости направлены строго от внешних слоев (`presentation`, `infrastructure`) к внутренним (`application`, `domain`). `domain` не имеет внешних зависимостей.
+*   **Инверсия зависимостей:** `application` и `domain` зависят от абстракций (интерфейсов репозиториев в `domain.repository`), а не от конкретных реализаций в `infrastructure`.
+*   **Изоляция бизнес-логики:** Основная бизнес-логика находится в слоях `domain` и `application`, отделена от деталей UI и базы данных.
+*   **Адаптеры:** Репозитории в `infrastructure` ([`H2AnimalRepository.java`](src/main/java/edu/hse/sd/infrastructure/persistence/h2/H2AnimalRepository.java), ...) выступают адаптерами между доменными интерфейсами и конкретной технологией хранения (JPA/H2). Контроллеры в `presentation` - адаптеры для REST API.
 
 ## Сборка и запуск
 
@@ -51,7 +39,7 @@
 
 0.  **Если используется IDE (предпочтительно):**
 
-    Если вы используете IDE, вы можете запустить `MainApplication.java` напрямую (так проще).
+    Если вы используете IDE, вы можете запустить `Application.java` напрямую (так проще).
 
 
 1.  **Соберите приложение (используя Maven):**
@@ -65,11 +53,11 @@
 Если вы используете MacOS/Linux:
 
 ```bash
-    mvn exec:java -Dexec.mainClass="edu.hse.sd.MainApplication"
+    mvn exec:java -Dexec.mainClass="edu.hse.sd.Application"
 ```
 
 Если Windows:
 
 ```bash
-    mvn exec:java "-Dexec.mainClass=edu.hse.sd.MainApplication"
+    mvn exec:java "-Dexec.mainClass=edu.hse.sd.Application"
 ```
