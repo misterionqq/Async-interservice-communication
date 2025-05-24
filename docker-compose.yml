@@ -1,0 +1,17 @@
+services:
+  postgres-db:
+    image: postgres:14
+    container_name: postgres_hw2_db
+    environment:
+      POSTGRES_USER: hse_user
+      POSTGRES_PASSWORD: hse_password
+      POSTGRES_DB: file_storage_db 
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_hw2_data:/var/lib/postgresql/data
+    restart: unless-stopped
+
+
+volumes:
+  postgres_hw2_data:

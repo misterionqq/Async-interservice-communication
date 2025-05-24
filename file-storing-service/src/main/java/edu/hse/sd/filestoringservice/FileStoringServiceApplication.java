@@ -1,13 +1,13 @@
-package edu.hse.sd;
+package edu.hse.sd.filestoringservice;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 
 @SpringBootApplication
-public class Application {
+public class FileStoringServiceApplication {
 
     public static void main(String[] args) {
-        SpringApplication.run(Application.class, args);
+        SpringApplication.run(FileStoringServiceApplication.class, args);
     }
 
 }
