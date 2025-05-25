@@ -18,7 +18,7 @@
 	<modules>
 		<module>file-storing-service</module>
 		<module>file-analysis-service</module>
-		<!-- <module>api-gateway</module> -->
+		<module>api-gateway</module>
 	</modules>
 
 	<properties>

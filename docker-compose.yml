@@ -51,5 +51,19 @@ services:
       - APP_CLIENT_FILE_STORING_SERVICE_BASE_URL=http://file-storing-app:8081/api/v1/files
     restart: unless-stopped
 
+  api-gateway-app:
+    build:
+      context: ./api-gateway
+      dockerfile: Dockerfile
+    container_name: api-gateway-app
+    ports:
+      - "8080:8080"
+    depends_on:
+      - file-storing-app
+      - file-analysis-app
+    environment:
+      - SPRING_PROFILES_ACTIVE=docker
+    restart: unless-stopped
+
 volumes:
   postgres_hw2_data:
