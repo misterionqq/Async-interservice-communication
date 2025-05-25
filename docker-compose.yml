@@ -1,3 +1,5 @@
+version: '3.8'
+
 services:
   postgres-db:
     image: postgres:14
@@ -5,13 +7,49 @@ services:
     environment:
       POSTGRES_USER: hse_user
       POSTGRES_PASSWORD: hse_password
-      POSTGRES_DB: file_storage_db 
+      POSTGRES_DB: file_storage_db
     ports:
-      - "5432:5432"
+      - "5431:5432"
     volumes:
       - postgres_hw2_data:/var/lib/postgresql/data
     restart: unless-stopped
 
+  file-storing-app:
+    build:
+      context: ./file-storing-service
+      dockerfile: Dockerfile
+    container_name: file-storing-app
+    ports:
+      - "8081:8081"
+    depends_on:
+      - postgres-db
+    environment:
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://postgres-db:5432/file_storage_db
+      - SPRING_DATASOURCE_USERNAME=hse_user
+      - SPRING_DATASOURCE_PASSWORD=hse_password
+      - SERVER_PORT=8081
+      - APP_FILE_STORAGE_PATH=/app/storage
+    volumes:
+      - ./app_storage_data/file_storing_service:/app/storage
+    restart: unless-stopped
+
+  file-analysis-app:
+    build:
+      context: ./file-analysis-service
+      dockerfile: Dockerfile
+    container_name: file-analysis-app
+    ports:
+      - "8082:8082"
+    depends_on:
+      - postgres-db
+      - file-storing-app
+    environment:
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://postgres-db:5432/file_storage_db
+      - SPRING_DATASOURCE_USERNAME=hse_user
+      - SPRING_DATASOURCE_PASSWORD=hse_password
+      - SERVER_PORT=8082
+      - APP_CLIENT_FILE_STORING_SERVICE_BASE_URL=http://file-storing-app:8081/api/v1/files
+    restart: unless-stopped
 
 volumes:
   postgres_hw2_data:
