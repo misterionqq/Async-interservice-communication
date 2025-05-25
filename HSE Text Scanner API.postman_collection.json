@@ -1,0 +1,245 @@
+{
+	"info": {
+		"_postman_id": "5632b10d-3f9f-41d2-94a1-b2b1f62f849e",
+		"name": "HSE Text Scanner API",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "44243544"
+	},
+	"item": [
+		{
+			"name": "File Storage Operations",
+			"item": [
+				{
+					"name": "Upload File",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200 or 201\", function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([200, 201]);",
+									"});",
+									"var jsonData = pm.response.json();",
+									"if (jsonData && jsonData.fileId) {",
+									"    pm.collectionVariables.set(\"uploadedFileId\", jsonData.fileId);",
+									"    console.log(\"Uploaded File ID saved: \" + jsonData.fileId);",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "file",
+									"type": "file",
+									"src": []
+								}
+							]
+						},
+						"url": {
+							"raw": "{{GATEWAY_BASE_URL}}/api/storage/files",
+							"host": [
+								"{{GATEWAY_BASE_URL}}"
+							],
+							"path": [
+								"api",
+								"storage",
+								"files"
+							]
+						},
+						"description": "Uploads a .txt file to the service."
+					},
+					"response": []
+				},
+				{
+					"name": "Get File Metadata",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"Response has ID and originalFilename\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.id).to.eql(pm.collectionVariables.get(\"uploadedFileId\"));",
+									"    pm.expect(jsonData.originalFilename).to.not.be.empty;",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{GATEWAY_BASE_URL}}/api/storage/files/{{uploadedFileId}}/metadata",
+							"host": [
+								"{{GATEWAY_BASE_URL}}"
+							],
+							"path": [
+								"api",
+								"storage",
+								"files",
+								"{{uploadedFileId}}",
+								"metadata"
+							]
+						},
+						"description": "Retrieves metadata for a previously uploaded file."
+					},
+					"response": []
+				},
+				{
+					"name": "Download File",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"Content-Disposition header is present\", function () {",
+									"    pm.response.to.have.header(\"Content-Disposition\");",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{GATEWAY_BASE_URL}}/api/storage/files/{{uploadedFileId}}",
+							"host": [
+								"{{GATEWAY_BASE_URL}}"
+							],
+							"path": [
+								"api",
+								"storage",
+								"files",
+								"{{uploadedFileId}}"
+							]
+						},
+						"description": "Downloads the content of a previously uploaded file."
+					},
+					"response": []
+				}
+			],
+			"description": "Requests related to file storage functionalities."
+		},
+		{
+			"name": "File Analysis Operations",
+			"item": [
+				{
+					"name": "Trigger File Analysis",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"Response has analysis ID and correct fileId\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.id).to.not.be.empty;",
+									"    pm.expect(jsonData.fileId).to.eql(pm.collectionVariables.get(\"uploadedFileId\"));",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"fileId\": \"{{uploadedFileId}}\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{GATEWAY_BASE_URL}}/api/analysis",
+							"host": [
+								"{{GATEWAY_BASE_URL}}"
+							],
+							"path": [
+								"api",
+								"analysis"
+							]
+						},
+						"description": "Triggers the analysis of an uploaded file."
+					},
+					"response": []
+				},
+				{
+					"name": "Get Analysis Result",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"Response has counts\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.paragraphCount).to.be.a('number');",
+									"    pm.expect(jsonData.wordCount).to.be.a('number');",
+									"    pm.expect(jsonData.characterCount).to.be.a('number');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{GATEWAY_BASE_URL}}/api/analysis/{{uploadedFileId}}",
+							"host": [
+								"{{GATEWAY_BASE_URL}}"
+							],
+							"path": [
+								"api",
+								"analysis",
+								"{{uploadedFileId}}"
+							]
+						},
+						"description": "Retrieves the analysis result for a file."
+					},
+					"response": []
+				}
+			],
+			"description": "Requests related to file analysis functionalities."
+		}
+	],
+	"variable": [
+		{
+			"key": "uploadedFileId",
+			"value": "YOUR_INITIAL_FILE_ID_OR_LEAVE_EMPTY",
+			"type": "string"
+		}
+	]
+}
