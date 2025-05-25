@@ -63,12 +63,13 @@
     ```
     
     После успешного запуска будут доступны следующие сервисы:
+
     *   **API Gateway:** `http://localhost:8080`
     
-    *   **File Storing Service:** (внутренний, доступ через Gateway, но если порт проброшен) `http://localhost:8081`
+    *   **File Storing Service:** `http://localhost:8081`
         *   Swagger UI: `http://localhost:8081/swagger-ui-file-storing.html`
         
-    *   **File Analysis Service:** (внутренний, доступ через Gateway, но если порт проброшен) `http://localhost:8082`
+    *   **File Analysis Service:** `http://localhost:8082`
         *   Swagger UI: `http://localhost:8082/swagger-ui-file-analysis.html`
         
     *   **PostgreSQL:** Доступен на `localhost:5431` для подключения клиентов СУБД.
