@@ -88,8 +88,7 @@
 Для удобства тестирования можно использовать коллекцию Postman: [HSE Text Scanner API.postman_collection.json](HSE%20Text%20Scanner%20API.postman_collection.json). Импортируйте ее в Postman.
 
 Рекомендуется создать окружение (Environment) в Postman с переменной `GATEWAY_BASE_URL` и значением `http://localhost:8080`, или сразу импортировать из [Local HSE Scanner.postman_environment.json](Local%20HSE%20Scanner.postman_environment.json).
-    
-Для тестов можно взять файл [check.txt](check.txt).
+
 
 ### **curl**
 

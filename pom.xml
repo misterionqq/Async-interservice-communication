@@ -12,13 +12,15 @@
 	<artifactId>sd-parent</artifactId>
 	<version>0.0.1-SNAPSHOT</version>
 	<packaging>pom</packaging>
-	<name>hw-2-parent</name>
-	<description>Homework 2 for software design - parent</description>
+	<name>hw-3-parent</name>
+	<description>Homework 3 for software design - parent</description>
 
 	<modules>
-		<module>file-storing-service</module>
-		<module>file-analysis-service</module>
+		<!-- <module>file-storing-service</module> -->
+		<!-- <module>file-analysis-service</module> -->
 		<module>api-gateway</module>
+		<module>orders-service</module>
+		<module>payments-service</module>
 	</modules>
 
 	<properties>
