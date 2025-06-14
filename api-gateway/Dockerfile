@@ -1,8 +1,16 @@
-FROM openjdk:17-jdk-slim
+FROM maven:3.9-eclipse-temurin-17 AS builder
 
 WORKDIR /app
-ARG JAR_FILE=target/api-gateway-0.0.1-SNAPSHOT.jar # УБЕДИТЕСЬ В ПРАВИЛЬНОСТИ ИМЕНИ JAR
-COPY ${JAR_FILE} app.jar
+
+COPY . .
+
+RUN mvn package -DskipTests -pl api-gateway -am
+
+FROM eclipse-temurin:17-jre-jammy
+
+WORKDIR /app
+
+COPY --from=builder /app/api-gateway/target/*.jar api-gateway.jar
 
 EXPOSE 8080
-ENTRYPOINT ["java", "-jar", "/app/app.jar"]
+ENTRYPOINT ["java", "-jar", "api-gateway.jar"]

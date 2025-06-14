@@ -16,8 +16,6 @@
 	<description>Homework 3 for software design - parent</description>
 
 	<modules>
-		<!-- <module>file-storing-service</module> -->
-		<!-- <module>file-analysis-service</module> -->
 		<module>api-gateway</module>
 		<module>orders-service</module>
 		<module>payments-service</module>
@@ -66,6 +64,7 @@
 			<artifactId>spring-boot-starter-test</artifactId>
 			<scope>test</scope>
 		</dependency>
+
 		<dependency>
 			<groupId>org.junit.jupiter</groupId>
 			<artifactId>junit-jupiter-api</artifactId>
