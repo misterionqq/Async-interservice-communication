@@ -1,35 +1,59 @@
-# ДЗ-2
+# ДЗ-3
+
 ## Реализованный функционал
 
 Система состоит из трех основных микросервисов:
 
-1.  **File Storing Service:**
-    *   **Загрузка файла:** Принимает `.txt` файлы (еще `.rtf`, но на них не тестировал), сохраняет их на диск и записывает метаданные (ID, имя, хеш, путь, размер, тип контента, дата загрузки) в базу данных. Реализована дедупликация по SHA-256 хешу файла: если файл с таким хешем уже существует, новый файл не сохраняется, а возвращается ID существующего.
-    *   **Получение файла:** Позволяет скачать ранее загруженный файл по его ID.
-    *   **Получение метаданных файла:** Предоставляет JSON с метаданными файла по его ID.
+1.  **Payments Service:**
+    *   **Создание счета:** Создает уникальный счет для пользователя.
+    *   **Пополнение счета:** Увеличивает баланс на счете пользователя.
+    *   **Просмотр баланса:** Возвращает текущий баланс пользователя.
 
-2.  **File Analysis Service:**
-    *   **Анализ текстового файла:** Принимает ID файла, запрашивает содержимое файла у `File Storing Service` по HTTP, вычисляет статистику (количество абзацев, слов, символов) и сохраняет результат анализа в свою базу данных. Если анализ для данного файла уже проводился, возвращается сохраненный результат.
-    *   **Получение результатов анализа:** Позволяет получить ранее сохраненные результаты анализа по ID файла.
+2.  **Orders Service:**
+    *   **Создание заказа:** Принимает запрос на создание заказа, сохраняет его со статусом `NEW` и **асинхронно** инициирует процесс оплаты через брокер сообщений.
+    *   **Просмотр списка заказов:** Возвращает все заказы для конкретного пользователя.
+    *   **Просмотр статуса заказа:** Позволяет отслеживать статус конкретного заказа (`NEW`, `FINISHED`, `CANCELLED`).
+
 3.  **API Gateway:**
-    *   **Маршрутизация запросов:** Служит единой точкой входа для всех клиентских запросов. Перенаправляет запросы к соответствующим микросервисам (`FileStoringService` или `FileAnalysisService`) на основе пути запроса.
+    *   **Маршрутизация запросов:** Служит единой точкой входа для всех клиентских запросов. Перенаправляет запросы к соответствующим микросервисам (`OrdersService` или `PaymentsService`) на основе пути запроса.
 
+## Архитектура и ключевые паттерны
 
-## Архитектура системы
+Проект построен на принципах микросервисной архитектуры. Каждый сервис является независимым Spring Boot приложением со своей зоной ответственности и собственной базой данных. Взаимодействие между `Orders Service` и `Payments Service` происходит асинхронно через брокер сообщений Kafka для обеспечения отказоустойчивости и слабой связности.
 
-Проект построен на принципах микросервисной архитектуры. Каждый сервис является независимым Spring Boot приложением со своей зоной ответственности (и отголосками Clean Architecture...).
+*   **API Gateway** маршрутизирует внешние запросы:
+    *   `/api/orders/**` -> `Orders Service`
+    *   `/api/payments/**` -> `Payments Service`
 
-*   **API Gateway:** Маршрутизирует внешние запросы.
-    *   `POST /api/storage/files` -> `FileStoringService` (загрузка)
-    *   `GET /api/storage/files/{id}` -> `FileStoringService` (скачивание)
-    *   `GET /api/storage/files/{id}/metadata` -> `FileStoringService` (метаданные)
-    *   `POST /api/analysis` -> `FileAnalysisService` (запуск анализа)
-    *   `GET /api/analysis/{id}` -> `FileAnalysisService` (результат анализа)
-*   **File Storing Service:** Управляет хранением файлов и их метаданными.
-*   **File Analysis Service:** Выполняет анализ текста и хранит результаты. Взаимодействует с `FileStoringService` для получения содержимого файлов.
+### Гарантии доставки и обработки сообщений
 
-Все сервисы предназначены для запуска в Docker-контейнерах с использованием Docker Compose.
+Для обеспечения надежности в асинхронной среде были реализованы следующие паттерны:
 
+#### 1. Transactional Outbox
+
+Этот паттерн решает проблему "двойной записи" (в БД и брокер) и гарантирует, что сообщение будет **гарантированно отправлено**, если бизнес-транзакция была успешной.
+
+*   **Проблема:** Что если сервис успешно сохранил данные в свою БД, но упал до того, как отправил сообщение в Kafka? Данные в системе будут рассинхронизированы.
+*   **Решение:** Вместо прямой отправки в Kafka, в рамках **одной атомарной транзакции** сохраняется и бизнес-сущность (например, `Order`), и сообщение для Kafka в специальную таблицу `outbox_events` в той же базе данных. Отдельный процесс-релей (`Relay`) периодически опрашивает эту таблицу, отправляет неотправленные сообщения в Kafka и удаляет их из таблицы.
+*   **Реализация:**
+    *   В `Orders Service`: [OrderService.java](orders-service/src/main/java/edu/hse/orders/service/OrderService.java) (метод `createOrder`).
+    *   В `Payments Service`: [PaymentsService.java](payments-service/src/main/java/edu/hse/payments/service/PaymentsService.java) (метод `processPaymentRequest`).
+    *   Релей: [OutboxEventRelay.java](orders-service/src/main/java/edu/hse/orders/kafka/OutboxEventRelay.java).
+
+#### 2. Transactional Inbox и семантика Exactly-Once
+
+Этот паттерн решает проблему дублирующей обработки сообщений и позволяет достичь семантики **exactly-once**.
+
+*   **Проблема:** Kafka гарантирует доставку `at-least-once`. Если сервис-потребитель обработал сообщение, но упал до того, как подтвердил его получение, Kafka доставит это сообщение повторно, что может привести к двойному списанию денег.
+*   **Решение:** На стороне потребителя (`Payments Service`) используется таблица `inbox_events`. Получив сообщение, сначала происходит попытка сохранить его уникальный ID в эту таблицу.
+    *   Если сохранение успешно — это новое сообщение, и оно обрабатывается.
+    *   Если сохранение вызывает ошибку уникальности ключа (`DataIntegrityViolationException`) — оно игнорируется.
+*   **Результат:** Комбинация `Transactional Outbox` (гарант не потери сообщения) и `Transactional Inbox` (гарант одинарной обработки) обеспечивает **exactly-once**.
+*   **Реализация:** [PaymentsService.java](payments-service/src/main/java/edu/hse/payments/service/PaymentsService.java) (метод `isEventProcessed`).
+
+#### 3. Борьба с коллизиями (Optimistic Locking)
+
+Для предотвращения коллизий при параллельных операциях со счетом (например, два одновременных списания) используется механизм оптимистичной блокировки с помощью аннотации `@Version` в сущности [Account.java](payments-service/src/main/java/edu/hse/payments/entity/Account.java).
 
 ## Сборка и запуск
 
@@ -39,14 +63,6 @@
 *   Maven
 *   Docker
 *   Docker Compose
-
-### Сборка проекта
-
-**Соберите все модули из корня (используя Maven):**
-
-```bash
-    mvn clean package -DskipTests
-```
 
 ### Запуск системы с использованием Docker Compose
 
@@ -65,60 +81,18 @@
     После успешного запуска будут доступны следующие сервисы:
 
     *   **API Gateway:** `http://localhost:8080`
-    
-    *   **File Storing Service:** `http://localhost:8081`
-        *   Swagger UI: `http://localhost:8081/swagger-ui-file-storing.html`
-        
-    *   **File Analysis Service:** `http://localhost:8082`
-        *   Swagger UI: `http://localhost:8082/swagger-ui-file-analysis.html`
-        
-    *   **PostgreSQL:** Доступен на `localhost:5431` для подключения клиентов СУБД.
+        *   **Swagger UI (для всех сервисов):** `http://localhost:8080/swagger-ui.html`
+    *   **PostgreSQL (Orders):** `localhost:5433`
+    *   **PostgreSQL (Payments):** `localhost:5434`
+    *   **Kafka:** `localhost:9092`
 
 4.  **Остановка системы и освобождение ресурсов:**
     ```bash
     docker-compose down -v
     ```
 
-
 ## Тестирование API
-
 
 ###  **Коллекция Postman:**
 
-Для удобства тестирования можно использовать коллекцию Postman: [HSE Text Scanner API.postman_collection.json](HSE%20Text%20Scanner%20API.postman_collection.json). Импортируйте ее в Postman.
-
-Рекомендуется создать окружение (Environment) в Postman с переменной `GATEWAY_BASE_URL` и значением `http://localhost:8080`, или сразу импортировать из [Local HSE Scanner.postman_environment.json](Local%20HSE%20Scanner.postman_environment.json).
-
-
-### **curl**
-
-1.  **Загрузка файла:**
-    ```bash
-    curl -X POST \
-      http://localhost:8080/api/storage/files \
-      -H "Content-Type: multipart/form-data" \
-      -F "file=@/путь/к/вашему/файлу.txt"
-    ```
-
-2.  **Получение метаданных файла (замените `{fileId}`):**
-    ```bash
-    curl -X GET http://localhost:8080/api/storage/files/{fileId}/metadata
-    ```
-
-3.  **Скачивание файла (замените `{fileId}`):**
-    ```bash
-    curl -X GET http://localhost:8080/api/storage/files/{fileId} -o downloaded_file.txt
-    ```
-
-4.  **Запуск анализа файла (замените `{fileId}`):**
-    ```bash
-    curl -X POST \
-      http://localhost:8080/api/analysis \
-      -H "Content-Type: application/json" \
-      -d '{"fileId": "{fileId}"}'
-    ```
-
-5.  **Получение результата анализа (замените `{fileId}`):**
-    ```bash
-    curl -X GET http://localhost:8080/api/analysis/{fileId}
-    ```
+Для удобства тестирования можно использовать коллекцию Postman: [HW3 API.postman_collection.json](HW3%20API.postman_collection.json). Импортируйте ее в Postman.
