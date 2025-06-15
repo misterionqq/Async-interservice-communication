@@ -20,6 +20,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.util.Optional;
 import java.util.UUID;
 
 @Service
@@ -67,21 +68,28 @@ public class PaymentsService {
             return;
         }
 
-        Account account = accountRepository.findByUserId(event.userId())
-                .orElseThrow(() -> new AccountNotFoundException("Account not found for user " + event.userId()));
+        Optional<Account> accountOptional = accountRepository.findByUserId(event.userId());
 
         boolean paymentSuccess;
         String reason = "";
 
-        if (account.getBalance().compareTo(event.amount()) >= 0) {
-            account.setBalance(account.getBalance().subtract(event.amount()));
-            accountRepository.save(account);
-            paymentSuccess = true;
-            log.info("Payment successful for order {}. Debited {} from user {}", event.orderId(), event.amount(), event.userId());
+        if (accountOptional.isPresent()) {
+            Account account = accountOptional.get();
+            if (account.getBalance().compareTo(event.amount()) >= 0) {
+                account.setBalance(account.getBalance().subtract(event.amount()));
+                accountRepository.save(account);
+                paymentSuccess = true;
+                reason = "Payment successful";
+                log.info("Payment successful for order {}. Debited {} from user {}", event.orderId(), event.amount(), event.userId());
+            } else {
+                paymentSuccess = false;
+                reason = "Insufficient funds";
+                log.warn("Payment failed for order {}: Insufficient funds for user {}", event.orderId(), event.userId());
+            }
         } else {
             paymentSuccess = false;
-            reason = "Insufficient funds";
-            log.warn("Payment failed for order {}: Insufficient funds for user {}", event.orderId(), event.userId());
+            reason = "Account not found for user " + event.userId();
+            log.warn("Payment failed for order {}: {}", event.orderId(), reason);
         }
 
         createOutboxEvent(event, paymentSuccess, reason);
